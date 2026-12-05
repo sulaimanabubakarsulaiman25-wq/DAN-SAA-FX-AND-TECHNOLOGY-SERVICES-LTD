@@ -1,6 +1,6 @@
 'use strict';
-const prefix='dan-saa-fx-'+self.registration.scope+'-',version=prefix+'v2';
-const files=['./','./index.html','./journal.css','./journal.js','./cot.html','./cot-model.js','./cot-load.js','./cot-editor.html','./cot-editor.js','./install.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const prefix='dan-saa-fx-'+self.registration.scope+'-',version=prefix+'v3';
+const files=['./','./index.html','./journal.css','./desk.css','./journal.js','./cot.html','./cot-model.js','./cot-load.js','./cot-editor.html','./cot-editor.js','./install.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope))return;if(!files.some(x=>new URL(x,self.registration.scope).pathname===u.pathname)&&!u.pathname.endsWith('/cot-report.json'))return;e.respondWith((async()=>{const c=await caches.open(version);try{const r=await fetch(e.request);if(r.ok&&r.type==='basic')await c.put(e.request,r.clone());return r;}catch{const cached=await c.match(e.request,{ignoreSearch:true});if(cached)return cached;if(e.request.mode==='navigate')return (await c.match('./index.html'))||Response.error();return Response.error();}})());});
